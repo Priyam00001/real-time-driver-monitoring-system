@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Downloaded ML model weights (auto-fetched on startup)
+models/*.task
+models/*.dat
+models/*.tflite
+
+# Local runtime telemetry, databases, and exports
+data/
+exports/
+logs/
+*.db
+*.sqlite3
+
+# Generated local alert audio
+assets/generated_*.wav
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
