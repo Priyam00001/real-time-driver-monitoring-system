@@ -82,7 +82,7 @@ real-time-driver-monitoring-system/
 
 ### 1. Clone & Set Up Virtual Environment
 ```bash
-git clone https://github.com/Priyam00001/real-time-driver-monitoring-system.git]
+git clone https://github.com/Priyam00001/real-time-driver-monitoring-system.git
 cd real-time-driver-monitoring-system
 python -m venv .venv
 
