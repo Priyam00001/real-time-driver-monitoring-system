@@ -1,10 +1,6 @@
 # Real-Time Driver Monitoring System
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-4.9%2B-green.svg)](https://opencv.org/)
-[![MediaPipe](https://img.shields.io/badge/MediaPipe-Face%20Landmarker-orange.svg)](https://developers.google.com/mediapipe)
-
-A real-time, modular **Driver Monitoring System (DMS)** that detects **microsleeps, predictive fatigue trends (PERCLOS), yawning, head nodding, excessive upward head tilt (>60°), and gaze distraction** using **MediaPipe Face Landmarker**, **3D head-pose estimation**, and **SQLite session telemetry**.
+A real-time, modular **Driver Monitoring System (DMS)** that detects **microsleeps, predictive fatigue trends (PERCLOS), yawning, head nodding, and gaze distraction** using **MediaPipe Face Landmarker**, **3D head-pose estimation**, and **SQLite session telemetry**.
 
 ---
 
@@ -22,28 +18,24 @@ After ending a driving session, the camera feed resets cleanly while preserving 
 
 ---
 
-## Engineering Evolution (v1 Prototype → v2 Rebuild)
+## Core Capabilities
 
-Originally built as a single-file `dlib` + Tkinter prototype, this project was re-architected from the ground up to reflect modern ADAS design principles and clean software engineering:
-
-| Dimension | v1 College Prototype | v2 Rebuild |
-| :--- | :--- | :--- |
-| **Vision Backend** | `dlib` HOG + 68 2D points (99.7 MB `.dat`, requires CMake/C++) | **MediaPipe Tasks Face Landmarker** (478 3D points + 52 neural blendshapes, 3.8 MB auto-fetched bundle) |
-| **Detection Logic** | Fixed `EAR < 0.25` for `20 frames` (FPS-dependent) | **FPS-independent timers** + **EMA smoothing** + **3s auto-calibration** + **EAR/blendshape fusion** |
-| **Signals Monitored** | Eye closure + face-missing timeout | **Microsleep + Predictive PERCLOS (60s) + Yawn (MAR/jawOpen) + 3D Head Pitch/Yaw** |
-| **Alerting** | External `music.wav` (buggy stop state) | **Programmatically synthesized dual-tone automotive chimes** via zero-dependency native OS audio |
-| **Analytics & Persistence** | None (in-memory only) | **SQLite session/incident telemetry**, CLI analytics report, and **1-click CSV export** |
-| **Architecture** | Single 180-line script | **Modular `src/dms/` package** with typed dataclasses and JSON config overrides |
+* **Personalized 3-Second Auto-Calibration:** Waits `0.5s` for posture to settle after starting a session, then learns each driver's baseline open-eye EAR and neutral head posture—with 1-click recalibration anytime.
+* **Predictive Fatigue Scoring (0–100 Alertness Score):** Tracks **PERCLOS** (percentage of eyelid closure over a rolling 60-second window), slow blinks ($\ge 0.45\text{ s}$), and rolling 5-minute yawn frequency to trigger early warnings *before* a microsleep occurs.
+* **FPS-Independent Time-Based Detection:** Measures eye closure, yawning, and head distraction in seconds rather than frame counts, keeping alert timing consistent across different cameras and hardware speeds.
+* **3D Head-Pose Tracking:** Decomposes MediaPipe's 4×4 facial transformation matrix into Pitch (drowsy head nodding) and Yaw (horizontal eyes-off-road distraction) relative to calibrated neutral posture.
+* **Zero-Dependency Audio Alerts:** Synthesizes dual-tone critical and warning `.wav` chimes programmatically and plays them asynchronously via built-in OS audio (`winsound` on Windows, `afplay`/`aplay` on macOS/Linux) with instant stop on recovery.
+* **SQLite Telemetry & Offline Video Mode:** Persists all sessions and safety incidents to SQLite with 1-click CSV export from the UI, terminal reporting (`--report`), and headless evaluation on recorded videos (`--video`).
 
 ---
 
-## Core Capabilities
+## Tech Stack
 
-* **Personalized 3-Second Auto-Calibration:** Waits `0.5s` for posture to settle after clicking Start, then learns each driver's baseline open-eye EAR (with a tuned `-0.05` sensitivity offset) and neutral head posture—with 1-click recalibration anytime.
-* **Predictive Fatigue Scoring (0–100 Alertness Score):** Tracks **PERCLOS** (percentage of eyelid closure over a rolling 60-second window), slow blinks ($\ge 0.45\text{ s}$), and rolling 5-minute yawn frequency to trigger early warnings *before* a microsleep occurs.
-* **Directional 3D Head-Pose Tracking:** Decomposes MediaPipe's 4×4 facial transformation matrix into Pitch (downward drowsy nodding $\ge 24^\circ$, excessive head-up tilt $> 60^\circ$) and Yaw (horizontal distraction $\ge 24^\circ$) relative to calibrated posture.
-* **Zero-Dependency Audio Alerts:** Synthesizes dual-tone critical and warning `.wav` chimes programmatically and plays them asynchronously via built-in OS audio (`winsound` on Windows, `afplay`/`aplay` on macOS/Linux) with instant stop on recovery.
-* **SQLite Telemetry & Offline Video Mode:** Persists all sessions and safety incidents to SQLite with 1-click CSV export from the UI, terminal reporting (`--report`), and headless evaluation on recorded videos (`--video`).
+* **Language:** Python 3.10+
+* **Computer Vision:** OpenCV, MediaPipe Tasks Face Landmarker (478 3D landmarks + 52 facial blendshapes + 4×4 pose matrix)
+* **Numerical Processing:** NumPy (geometric ratios, matrix decomposition, EMA smoothing)
+* **Desktop Interface:** CustomTkinter, Pillow
+* **Storage & Export:** SQLite3, CSV
 
 ---
 
@@ -90,7 +82,7 @@ real-time-driver-monitoring-system/
 
 ### 1. Clone & Set Up Virtual Environment
 ```bash
-git clone [https://github.com/Priyam00001/real-time-driver-monitoring-system.git](https://github.com/Priyam00001/real-time-driver-monitoring-system.git)
+git clone https://github.com/Priyam00001/real-time-driver-monitoring-system.git]
 cd real-time-driver-monitoring-system
 python -m venv .venv
 
